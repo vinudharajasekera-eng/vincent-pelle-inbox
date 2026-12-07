@@ -3,162 +3,208 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>VP Inbox</title>
-<meta name="theme-color" content="#14110f">
+<title>Vincent Pelle · Inbox</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#D8CAB0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1C1013" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="VP Inbox">
+<script>
+  // light / dark before the page paints (same as the factory app)
+  (function () {
+    var t = 'system'; try { t = localStorage.getItem('vp-inbox-theme') || 'system'; } catch (e) {}
+    var dark = t === 'dark' || (t === 'system' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  })();
+</script>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/jost-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=2.0.1">
 </head>
 <body>
-<div id="app">
-  <!-- Login -->
-  <section id="login" class="screen hidden">
-    <div class="login-card">
-      <div class="mono">VP</div>
-      <h1>Customer Inbox</h1>
-      <p class="muted">Sign in with your factory app admin login.</p>
-      <form id="loginForm">
-        <input id="email" type="email" placeholder="Email" autocomplete="username" required>
-        <input id="password" type="password" placeholder="Password" autocomplete="current-password" required>
-        <button class="btn gold" type="submit">Sign in</button>
-        <p id="loginErr" class="err"></p>
-      </form>
-    </div>
-  </section>
+<div class="backdrop" aria-hidden="true">
+  <img class="mark" src="assets/vp-gold.png" alt="">
+  <span class="ghost">Vincent Pelle</span>
+  <svg class="stamp" viewBox="0 0 210 210">
+    <defs><path id="vp-stamp" d="M105,105 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs>
+    <circle cx="105" cy="105" r="96" fill="none" stroke="#7B2D2D" stroke-width="2"/>
+    <circle cx="105" cy="105" r="62" fill="none" stroke="#7B2D2D" stroke-width="1" stroke-dasharray="3 4"/>
+    <text font-family="DM Mono, monospace" font-size="15" letter-spacing="5" fill="#7B2D2D"><textPath href="#vp-stamp">PER LA VITA UMANA · HANDMADE · SRI LANKA · </textPath></text>
+  </svg>
+</div>
 
-  <!-- Main -->
-  <section id="main" class="screen hidden">
-    <header class="top">
-      <div class="brand"><span class="mono sm">VP</span> Inbox</div>
-      <nav class="tabs">
-        <button data-tab="inbox" class="tab active">Inbox <span id="needCount" class="pill hidden"></span></button>
-        <button data-tab="answers" class="tab">Answers</button>
-        <button data-tab="tone" class="tab">My tone</button>
-        <button data-tab="settings" class="tab">Settings</button>
-      </nav>
+<!-- ============ Login ============ -->
+<section id="login" class="login hidden">
+  <div class="card glass">
+    <div class="lockup">
+      <span class="medal" style="width:70px;height:70px"><img src="assets/vp-gold.png" alt=""></span>
+      <span class="word sheen">Vincent Pelle</span>
+      <span class="sub">CUSTOMER INBOX</span>
+    </div>
+    <div class="motto">PER LA VITA UMANA</div>
+    <form id="loginForm">
+      <label class="field"><span class="lab">Email</span><input id="email" class="input" type="email" autocomplete="username" required></label>
+      <label class="field"><span class="lab">Password</span><input id="password" class="input" type="password" autocomplete="current-password" required></label>
+      <p id="loginErr" class="err"></p>
+      <button class="btn primary block" type="submit">Sign in</button>
+    </form>
+    <p class="quote">Sign in with your factory app admin login.</p>
+  </div>
+</section>
+
+<!-- ============ App ============ -->
+<div id="shell" class="shell hidden">
+  <nav class="sidenav" aria-label="Main">
+    <div class="lockup">
+      <span class="medal" style="width:60px;height:60px"><img src="assets/vp-gold.png" alt=""></span>
+      <span class="word sheen">Vincent Pelle</span>
+      <span class="sub">INBOX</span>
+    </div>
+    <button data-go="inbox"><i data-icon="inbox"></i>Inbox<span class="count hidden" data-count></span></button>
+    <button data-go="answers"><i data-icon="book"></i>Answer sheet</button>
+    <button data-go="tone"><i data-icon="pen"></i>My tone</button>
+    <button data-go="settings"><i data-icon="gear"></i>Settings</button>
+    <div class="fill"></div>
+    <div class="foot">
+      <div style="text-align:center">
+        <div class="motto" style="font-size:10.5px">PER LA VITA UMANA</div>
+        <p class="quote" style="font-size:12.5px;margin-top:8px">We do what we do to bring value to human life, to praise the Lord with our craftsmanship and good intentions.</p>
+      </div>
+      <div class="who"><div id="whoEmail" style="overflow:hidden;text-overflow:ellipsis"></div>
+        <button class="btn quiet small" data-logout style="padding:0;min-height:30px;justify-content:flex-start">Log out</button></div>
+    </div>
+  </nav>
+
+  <div class="col">
+    <header class="topbar">
+      <button id="backBtn" class="back hidden" aria-label="Back"><i data-icon="back"></i></button>
+      <div id="topMark" class="mark" aria-hidden="true"><span class="medal"><img src="assets/vp-gold.png" alt=""></span></div>
+      <div class="ttl"><h1 id="topTitle">Inbox</h1><div id="topSub" class="sub hidden"></div></div>
+      <div id="topAction"></div>
     </header>
 
-    <!-- Inbox tab -->
-    <div id="tab-inbox" class="tabpane">
-      <div class="inbox-layout">
-        <aside id="listPane" class="list-pane">
-          <div class="filters">
-            <div class="chips" id="statusChips">
-              <button class="chip active" data-f="need">Needs reply</button>
-              <button class="chip" data-f="all">All</button>
-              <button class="chip" data-f="done">Done</button>
-            </div>
-            <div class="chips" id="channelChips">
-              <button class="chip active" data-c="">All apps</button>
-              <button class="chip" data-c="whatsapp">WhatsApp</button>
-              <button class="chip" data-c="instagram">Instagram</button>
-              <button class="chip" data-c="tiktok">TikTok</button>
-            </div>
-            <input id="search" class="search" placeholder="Search name or message…">
-          </div>
-          <div id="convList" class="conv-list"></div>
-        </aside>
-
-        <main id="chatPane" class="chat-pane empty">
-          <div id="chatEmpty" class="chat-empty">
-            <div class="mono">VP</div>
-            <p>Pick a conversation. Urgent ones are at the top.</p>
-          </div>
-          <div id="chat" class="chat hidden">
-            <div class="chat-head">
-              <button id="backBtn" class="icon-btn back" aria-label="Back">‹</button>
-              <div class="who">
-                <div id="chatName" class="name"></div>
-                <div id="chatMeta" class="meta"></div>
+    <main class="main">
+      <!-- Inbox -->
+      <section id="page-inbox" class="page">
+        <div class="inbox">
+          <div class="panel list-panel">
+            <div class="filters">
+              <div class="tabs glass" id="statusTabs">
+                <button class="on" data-f="need">Needs reply</button>
+                <button data-f="all">All</button>
+                <button data-f="done">Done</button>
               </div>
-              <button id="doneBtn" class="btn ghost sm">Mark done</button>
+              <div class="tabs glass" id="channelTabs">
+                <button class="on" data-c="">All apps</button>
+                <button data-c="whatsapp">WhatsApp</button>
+                <button data-c="instagram">Instagram</button>
+                <button data-c="tiktok">TikTok</button>
+              </div>
+              <div class="search"><i data-icon="search"></i><input id="search" class="input" placeholder="Search name or message"></div>
             </div>
-            <div id="windowWarn" class="warn hidden"></div>
-            <div id="messages" class="messages"></div>
+            <div id="convList" class="conv-list"></div>
+          </div>
 
-            <div class="composer">
-              <div id="aiBox" class="ai-box hidden">
-                <div class="ai-top">
-                  <span id="aiTag" class="tag"></span>
-                  <span id="aiReason" class="ai-reason"></span>
+          <div class="panel chat-panel">
+            <div id="chatEmpty" class="chat-empty">
+              <span class="medal" style="width:54px;height:54px"><img src="assets/vp-gold.png" alt=""></span>
+              <div>Pick a conversation.<br>Urgent ones are at the top.</div>
+            </div>
+            <div id="chat" class="chat hidden">
+              <div class="chat-head">
+                <div class="who"><div id="chatName" class="name"></div><div id="chatMeta" class="meta"></div></div>
+                <button class="btn small" data-done>Mark done</button>
+              </div>
+              <div id="windowWarn" class="notice warn hidden" style="margin:10px 14px 0"></div>
+              <div id="messages" class="messages"></div>
+              <div class="composer">
+                <div id="aiLine" class="ai-line hidden"><span id="aiTag" class="badge"></span><span id="aiReason"></span></div>
+                <textarea id="replyText" class="textarea" rows="3" placeholder="Type, or tap Speak and just say what you want to reply"></textarea>
+                <p id="composeErr" class="err"></p>
+                <div class="composer-row">
+                  <button id="micBtn" class="btn"><i data-icon="mic"></i><span>Speak</span></button>
+                  <button id="polishBtn" class="btn"><i data-icon="spark"></i>Polish</button>
+                  <button id="draftBtn" class="btn" title="New AI draft"><i data-icon="redo"></i><span class="lbl">New draft</span></button>
+                  <button id="sendBtn" class="btn primary send"><i data-icon="send"></i>Send</button>
                 </div>
+                <label class="check"><input type="checkbox" id="saveTone"> Save this reply as an example of my tone</label>
               </div>
-              <textarea id="replyText" rows="3" placeholder="Type, or tap 🎤 and just say what you want to reply…"></textarea>
-              <div class="composer-row">
-                <button id="micBtn" class="btn mic" title="Speak your reply">🎤 <span>Speak</span></button>
-                <button id="polishBtn" class="btn ghost" title="AI fixes it in your tone">✨ Polish</button>
-                <button id="draftBtn" class="btn ghost" title="New AI draft">↻ New draft</button>
-                <label class="save-tone"><input type="checkbox" id="saveTone"> Save as my tone</label>
-                <button id="sendBtn" class="btn gold">Send</button>
-              </div>
-              <p id="composeErr" class="err"></p>
             </div>
           </div>
-        </main>
-      </div>
-    </div>
-
-    <!-- Answers tab -->
-    <div id="tab-answers" class="tabpane hidden">
-      <div class="page">
-        <h2>Answer sheet</h2>
-        <p class="muted">The AI only uses facts from here (prices, delivery, policies). Anything marked <b>FILL IN</b> is ignored until you write it.</p>
-        <div id="answersList"></div>
-        <button id="addAnswer" class="btn ghost">+ Add topic</button>
-      </div>
-    </div>
-
-    <!-- Tone tab -->
-    <div id="tab-tone" class="tabpane hidden">
-      <div class="page">
-        <h2>My tone</h2>
-        <p class="muted">Paste 5–10 real replies you've sent customers. The AI copies how you write. Replies you send with "Save as my tone" also land here.</p>
-        <textarea id="toneNew" rows="3" placeholder="Paste one of your real replies here…"></textarea>
-        <button id="addTone" class="btn gold">Add example</button>
-        <div id="toneList"></div>
-      </div>
-    </div>
-
-    <!-- Settings tab -->
-    <div id="tab-settings" class="tabpane hidden">
-      <div class="page">
-        <h2>Connections</h2>
-        <p class="muted">Keys are saved on the server and never shown again. Leave a box empty to keep what's saved.</p>
-
-        <div class="card">
-          <h3>For Meta (WhatsApp + Instagram) webhook setup</h3>
-          <label>Callback URL</label>
-          <div class="copyrow"><code id="webhookUrl">…</code><button class="btn ghost sm" data-copy="webhookUrl">Copy</button></div>
-          <label>Verify token</label>
-          <div class="copyrow"><code id="verifyToken">…</code><button class="btn ghost sm" data-copy="verifyToken">Copy</button></div>
         </div>
+      </section>
 
-        <div class="card" id="secretsCard"></div>
+      <!-- Answer sheet -->
+      <section id="page-answers" class="page page-narrow hidden">
+                <p class="intro">The AI only uses facts from here: prices, delivery, policies. Topics with a dashed gold border are still empty and are ignored until you fill them in.</p>
+        <div id="answersList" class="stack"></div>
+        <button id="addAnswer" class="btn"><i data-icon="plus"></i>Add topic</button>
+      </section>
 
-        <div class="card">
-          <h3>Automation</h3>
-          <label class="row"><input type="checkbox" id="autoSend"> Auto-send replies that come straight from the answer sheet (never urgent ones)</label>
-          <label>Mark as late after (hours)</label>
-          <input id="lateHours" type="number" min="1" max="48" class="narrow">
-          <button id="saveAuto" class="btn ghost">Save</button>
+      <!-- Tone -->
+      <section id="page-tone" class="page page-narrow hidden">
+                <p class="intro">Paste 5–10 real replies you've sent customers. The AI copies how you write. Replies you send with "Save as my tone" land here too.</p>
+        <div class="panel"><div class="panel-body">
+          <textarea id="toneNew" class="textarea" rows="3" placeholder="Paste one of your real replies here"></textarea>
+          <button id="addTone" class="btn primary">Add example</button>
+        </div></div>
+        <div id="toneList" class="panel"></div>
+      </section>
+
+      <!-- Settings -->
+      <section id="page-settings" class="page page-narrow hidden">
+                <div class="panel">
+          <div class="panel-head"><h3>Look</h3></div>
+          <div class="panel-body">
+            <div class="tabs glass" id="themeTabs">
+              <button data-t="system">Match phone</button><button data-t="light">Light</button><button data-t="dark">Dark</button>
+            </div>
+          </div>
         </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Automation</h3></div>
+          <div class="panel-body">
+            <div class="setting"><div class="txt">Auto-send answer sheet replies<small>Only simple questions fully answered by your answer sheet. Never urgent ones.</small></div>
+              <button id="autoSend" class="switch" role="switch" aria-checked="false" aria-label="Auto-send"></button></div>
+            <label class="field"><span class="lab">Show as late after (hours)</span><input id="lateHours" class="input" type="number" min="1" max="48" inputmode="numeric" style="max-width:120px"></label>
+            <button id="saveAuto" class="btn small" style="align-self:flex-start">Save</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Meta webhook (WhatsApp + Instagram)</h3></div>
+          <div class="panel-body">
+            <div class="field"><span class="lab">Callback URL</span><div class="copyrow"><code id="webhookUrl">…</code><button class="btn small" data-copy="webhookUrl">Copy</button></div></div>
+            <div class="field"><span class="lab">Verify token</span><div class="copyrow"><code id="verifyToken">…</code><button class="btn small" data-copy="verifyToken">Copy</button></div></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Keys</h3><span class="tiny muted">Saved on the server, never shown again</span></div>
+          <div id="secretsBody" class="panel-body"></div>
+        </div>
+        <button class="btn danger" data-logout>Log out</button>
+      </section>
 
-        <button id="logoutBtn" class="btn ghost">Sign out</button>
-      </div>
-    </div>
+      <div class="app-version">VP Inbox · Version <span id="ver"></span></div>
+    </main>
+  </div>
 
-    <footer class="ver">VP Inbox v<span id="ver"></span></footer>
-  </section>
+  <nav class="bottomnav" aria-label="Main">
+    <button data-go="inbox"><i data-icon="inbox"></i>Inbox<span class="count hidden" data-count></span></button>
+    <button data-go="answers"><i data-icon="book"></i>Answers</button>
+    <button data-go="tone"><i data-icon="pen"></i>Tone</button>
+    <button data-go="settings"><i data-icon="gear"></i>Settings</button>
+  </nav>
+  <div class="float-motto" aria-hidden="true">PER LA VITA UMANA</div>
 </div>
-<div id="toast" class="toast hidden"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js"></script>
+<div class="safe-cover" aria-hidden="true"></div>
+<div id="toasts" class="toasts"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="app.js?v=2.0.1"></script>
 </body>
 </html>
